@@ -92,6 +92,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       },
     };
 
+    const passwordVal = document.getElementById('password') ? document.getElementById('password').value.trim() : '';
+    if (passwordVal) {
+      if (passwordVal.length < 6) {
+        showAlert('Assigned password must be at least 6 characters long.', 'warning');
+        return;
+      }
+      payload.password = passwordVal;
+    }
+
     // Client-side quick checks
     if (!payload.name || !payload.email || !payload.phone || !payload.department || !payload.designation || isNaN(payload.salary)) {
       showAlert('Please fill in all mandatory fields with valid values.', 'warning');

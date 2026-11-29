@@ -10,6 +10,7 @@ dotenv.config();
 const connectDB = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
 const employeeRoutes = require('./routes/employeeRoutes');
+const messageRoutes = require('./routes/messageRoutes');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 
 // Initialize database connection
@@ -79,6 +80,7 @@ app.get('/api/setup-admin', async (req, res) => {
 // Mount API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/employees', employeeRoutes);
+app.use('/api/messages', messageRoutes);
 
 // Root route - serve index.html (Login)
 app.get('/', (req, res) => {

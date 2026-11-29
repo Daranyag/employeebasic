@@ -55,16 +55,55 @@ const api = {
   },
 
   // Auth Endpoints
-  login(email, password) {
+  login(email, password, role) {
     return this.request('/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, role }),
+    });
+  },
+
+  register(userData) {
+    return this.request('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(userData),
     });
   },
 
   getProfile() {
     return this.request('/auth/profile', {
       method: 'GET',
+    });
+  },
+
+  getMyEmployeeProfile() {
+    return this.request('/employees/me/profile', {
+      method: 'GET',
+    });
+  },
+
+  // Message Endpoints
+  sendMessage(recipientEmail, subject, message) {
+    return this.request('/messages/send', {
+      method: 'POST',
+      body: JSON.stringify({ recipientEmail, subject, message }),
+    });
+  },
+
+  getMyMessages() {
+    return this.request('/messages/inbox', {
+      method: 'GET',
+    });
+  },
+
+  getSentMessages() {
+    return this.request('/messages/sent', {
+      method: 'GET',
+    });
+  },
+
+  markMessageRead(id) {
+    return this.request(`/messages/${id}/read`, {
+      method: 'PATCH',
     });
   },
 

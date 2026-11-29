@@ -95,11 +95,24 @@
             </div>
 
             <!-- Residential Address -->
-            <div class="border-top pt-4">
+            <div class="border-top pt-4 mb-4">
               <h5 class="fw-bold mb-3">Residential Address</h5>
               <div class="p-3 bg-light rounded text-secondary" id="empAddress">
                 Not specified
               </div>
+            </div>
+
+            <!-- Admin Messaging Action -->
+            <div class="border-top pt-4 d-none" id="adminMessageSection">
+              <h5 class="fw-bold mb-2">Send Notice / Message to this Employee</h5>
+              <p class="text-muted small">Employee will receive this notification immediately in their portal.</p>
+              <div class="input-group">
+                <input type="text" class="form-control" id="directMsgText" placeholder="Write quick message to employee...">
+                <button class="btn btn-primary" type="button" id="directMsgSendBtn">
+                  <i class="bi bi-send me-1"></i> Send Notice
+                </button>
+              </div>
+              <div id="directMsgAlert" class="mt-2"></div>
             </div>
           </div>
         </div>
@@ -183,7 +196,7 @@
             document.getElementById('empAddress').textContent = parts.join(', ');
           }
 
-          // If Admin, show Edit button in header
+          // If Admin, show Edit button and message box
           if (auth.isAdmin()) {
             const actions = document.getElementById('headerActions');
             actions.innerHTML = `
@@ -191,6 +204,35 @@
               <a href="edit-employee.html?id=${emp._id}" class="btn btn-primary">✏️ Edit Employee</a>
               <a href="employees.html" class="btn btn-outline-secondary">← Back to List</a>
             `;
+
+            const adminMsgSection = document.getElementById('adminMessageSection');
+            if (adminMsgSection) {
+              adminMsgSection.classList.remove('d-none');
+              const sendBtn = document.getElementById('directMsgSendBtn');
+              const msgInput = document.getElementById('directMsgText');
+              const alertDiv = document.getElementById('directMsgAlert');
+
+              sendBtn.addEventListener('click', async () => {
+                const text = msgInput.value.trim();
+                if (!text) {
+                  alertDiv.innerHTML = '<div class="alert alert-warning py-1 small">Please enter message text.</div>';
+                  return;
+                }
+                sendBtn.disabled = true;
+                try {
+                  const res = await api.sendMessage(emp.email, `Notice for ${emp.name}`, text);
+                  if (res.success) {
+                    alertDiv.innerHTML = '<div class="alert alert-success py-1 small">Message delivered to employee!</div>';
+                    msgInput.value = '';
+                    setTimeout(() => { alertDiv.innerHTML = ''; }, 3000);
+                  }
+                } catch (err) {
+                  alertDiv.innerHTML = `<div class="alert alert-danger py-1 small">${err.message}</div>`;
+                } finally {
+                  sendBtn.disabled = false;
+                }
+              });
+            }
           }
 
           loadingSpinner.classList.add('d-none');

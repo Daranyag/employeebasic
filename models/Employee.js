@@ -81,6 +81,15 @@ const employeeSchema = new mongoose.Schema(
       default: 'Active',
       index: true,
     },
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
+    registeredViaPublic: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     timestamps: true, // Automatically manages createdAt and updatedAt

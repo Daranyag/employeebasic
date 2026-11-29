@@ -3,27 +3,83 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login - Employee Management System</title>
+  <title>Login & Access - Employee Management System</title>
   <!-- Bootstrap 5 CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <!-- Bootstrap Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <!-- Custom CSS -->
   <link rel="stylesheet" href="css/style.css">
+  <style>
+    .role-btn-group .btn-check:checked + .btn {
+      background-color: var(--primary-color);
+      color: #fff;
+      font-weight: 600;
+      border-color: var(--primary-color);
+    }
+    .auth-tab-nav {
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 8px;
+      display: flex;
+      margin-bottom: 1.25rem;
+    }
+    .auth-tab-nav .btn {
+      flex: 1;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 0.45rem;
+      border: none;
+    }
+    .auth-tab-nav .btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+  </style>
 </head>
 <body class="auth-wrapper">
 
-  <div class="auth-card">
+  <div class="auth-card" style="max-width: 480px;">
     <div class="auth-brand">
       <span>🏢</span>
       <span>EMS Portal</span>
     </div>
-    <h4 class="fw-bold mb-1">Sign In</h4>
-    <p class="text-muted small mb-4">Enter your credentials to access your account</p>
+    
+    <!-- Top Role Switcher (Admin vs Employee/User) -->
+    <div class="mb-3">
+      <label class="form-label small text-muted text-uppercase fw-bold mb-1">Select Login Mode</label>
+      <div class="btn-group w-100 role-btn-group" role="group">
+        <input type="radio" class="btn-check" name="roleMode" id="roleAdmin" autocomplete="off" value="Admin" checked>
+        <label class="btn btn-outline-secondary py-2" for="roleAdmin">
+          <i class="bi bi-shield-lock-fill me-1"></i> Admin Portal
+        </label>
+
+        <input type="radio" class="btn-check" name="roleMode" id="roleUser" autocomplete="off" value="User">
+        <label class="btn btn-outline-secondary py-2" for="roleUser">
+          <i class="bi bi-person-circle me-1"></i> Employee / User
+        </label>
+      </div>
+    </div>
+
+    <!-- User sub-tabs: Sign In vs Create Account (Hidden when in Admin mode) -->
+    <div id="userTabsContainer" class="d-none">
+      <div class="auth-tab-nav">
+        <button type="button" class="btn active" id="tabSignIn">Sign In</button>
+        <button type="button" class="btn" id="tabCreateAccount">Create Account</button>
+      </div>
+    </div>
+
+    <div class="mb-2">
+      <h4 class="fw-bold mb-0" id="portalHeaderTitle">Admin Sign In</h4>
+      <p class="text-muted small" id="portalHeaderSubtitle">Access administrative records & management tools</p>
+    </div>
 
     <!-- Alert Container -->
     <div id="alertContainer"></div>
 
+    <!-- 1. SIGN IN FORM (Used by both Admin and User Sign-in) -->
     <form id="loginForm" novalidate>
       <div class="mb-3">
         <label for="email" class="form-label">Email Address</label>
@@ -63,12 +119,71 @@
       </div>
 
       <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold d-flex align-items-center justify-content-center gap-2" id="submitBtn">
-        <span id="btnText">Sign In</span>
+        <span id="btnText">Sign In as Admin</span>
         <span class="spinner-border spinner-border-sm d-none" id="btnSpinner" role="status"></span>
       </button>
     </form>
 
-    <div class="mt-4 p-3 bg-light rounded border border-light-subtle small text-muted">
+    <!-- 2. USER REGISTRATION FORM (Visible only when User > Create Account is active) -->
+    <form id="registerForm" class="d-none" novalidate>
+      <div class="mb-3">
+        <label for="regName" class="form-label">Full Name <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" id="regName" placeholder="e.g. John Doe" required>
+      </div>
+
+      <div class="mb-3">
+        <label for="regEmail" class="form-label">Email Address <span class="text-danger">*</span></label>
+        <input type="email" class="form-control" id="regEmail" placeholder="john.doe@company.com" required>
+      </div>
+
+      <div class="row g-2 mb-3">
+        <div class="col-6">
+          <label for="regPhone" class="form-label">Phone</label>
+          <input type="text" class="form-control" id="regPhone" placeholder="+91-9876543210">
+        </div>
+        <div class="col-6">
+          <label for="regDepartment" class="form-label">Department</label>
+          <select class="form-select" id="regDepartment">
+            <option value="Engineering">Engineering</option>
+            <option value="Operations">Operations</option>
+            <option value="Sales">Sales</option>
+            <option value="Marketing">Marketing</option>
+            <option value="Human Resources">HR</option>
+            <option value="Finance">Finance</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="regDesignation" class="form-label">Designation / Role Title</label>
+        <input type="text" class="form-control" id="regDesignation" placeholder="e.g. Associate Engineer">
+      </div>
+
+      <div class="mb-4">
+        <label for="regPassword" class="form-label">Set Password <span class="text-danger">*</span> (min 6 chars)</label>
+        <div class="input-group">
+          <input 
+            type="password" 
+            class="form-control" 
+            id="regPassword" 
+            placeholder="Choose a strong password" 
+            required 
+            minlength="6"
+            autocomplete="new-password"
+          >
+          <button class="btn btn-outline-secondary" type="button" id="toggleRegPassword" tabindex="-1">
+            <i class="bi bi-eye" id="toggleRegPasswordIcon"></i>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-success w-100 py-2 fw-semibold d-flex align-items-center justify-content-center gap-2" id="regSubmitBtn">
+        <span id="regBtnText">Create Employee Account</span>
+        <span class="spinner-border spinner-border-sm d-none" id="regBtnSpinner" role="status"></span>
+      </button>
+    </form>
+
+    <div class="mt-4 p-3 bg-light rounded border border-light-subtle small text-muted" id="credentialHelper">
       <strong>Default Admin Credentials:</strong><br>
       Email: <code>admin@ems.com</code><br>
       Password: <code>Admin@12345</code>
@@ -86,30 +201,105 @@
       window.location.href = 'dashboard.html';
     }
 
-    const form = document.getElementById('loginForm');
+    const roleAdmin = document.getElementById('roleAdmin');
+    const roleUser = document.getElementById('roleUser');
+    const userTabsContainer = document.getElementById('userTabsContainer');
+    const tabSignIn = document.getElementById('tabSignIn');
+    const tabCreateAccount = document.getElementById('tabCreateAccount');
+    const portalHeaderTitle = document.getElementById('portalHeaderTitle');
+    const portalHeaderSubtitle = document.getElementById('portalHeaderSubtitle');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const credentialHelper = document.getElementById('credentialHelper');
     const alertContainer = document.getElementById('alertContainer');
+
     const submitBtn = document.getElementById('submitBtn');
     const btnText = document.getElementById('btnText');
     const btnSpinner = document.getElementById('btnSpinner');
+
+    const regSubmitBtn = document.getElementById('regSubmitBtn');
+    const regBtnText = document.getElementById('regBtnText');
+    const regBtnSpinner = document.getElementById('regBtnSpinner');
+
     const passwordInput = document.getElementById('password');
     const togglePasswordBtn = document.getElementById('togglePassword');
     const togglePasswordIcon = document.getElementById('togglePasswordIcon');
 
-    // Toggle password visibility (show/hide with eye icon)
-    togglePasswordBtn.addEventListener('click', () => {
-      const isPassword = passwordInput.getAttribute('type') === 'password';
-      passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
-      togglePasswordIcon.classList.toggle('bi-eye', !isPassword);
-      togglePasswordIcon.classList.toggle('bi-eye-slash', isPassword);
+    const regPasswordInput = document.getElementById('regPassword');
+    const toggleRegPasswordBtn = document.getElementById('toggleRegPassword');
+    const toggleRegPasswordIcon = document.getElementById('toggleRegPasswordIcon');
+
+    let currentRole = 'Admin';
+    let userSubTab = 'signin'; // 'signin' or 'create'
+
+    function updateView() {
+      alertContainer.innerHTML = '';
+      if (currentRole === 'Admin') {
+        userTabsContainer.classList.add('d-none');
+        loginForm.classList.remove('d-none');
+        registerForm.classList.add('d-none');
+        portalHeaderTitle.textContent = 'Admin Sign In';
+        portalHeaderSubtitle.textContent = 'Only authorized administrators may log in';
+        btnText.textContent = 'Sign In as Admin';
+        credentialHelper.classList.remove('d-none');
+      } else {
+        // User Mode
+        userTabsContainer.classList.remove('d-none');
+        credentialHelper.classList.add('d-none');
+        if (userSubTab === 'signin') {
+          tabSignIn.classList.add('active');
+          tabCreateAccount.classList.remove('active');
+          loginForm.classList.remove('d-none');
+          registerForm.classList.add('d-none');
+          portalHeaderTitle.textContent = 'Employee Sign In';
+          portalHeaderSubtitle.textContent = 'Enter username/email and password provided by Admin or created during sign-up';
+          btnText.textContent = 'Sign In as Employee';
+        } else {
+          tabSignIn.classList.remove('active');
+          tabCreateAccount.classList.add('active');
+          loginForm.classList.add('d-none');
+          registerForm.classList.remove('d-none');
+          portalHeaderTitle.textContent = 'Create Employee Account';
+          portalHeaderSubtitle.textContent = 'Your record will immediately be linked and accessible in Admin records';
+        }
+      }
+    }
+
+    roleAdmin.addEventListener('change', () => {
+      currentRole = 'Admin';
+      updateView();
     });
 
-    // Show URL param notices
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('error') === 'session_expired') {
-      showAlert('Your session has expired. Please log in again.', 'warning');
-    } else if (urlParams.get('error') === 'unauthorized') {
-      showAlert('You must log in to view that page.', 'info');
-    }
+    roleUser.addEventListener('change', () => {
+      currentRole = 'User';
+      userSubTab = 'signin';
+      updateView();
+    });
+
+    tabSignIn.addEventListener('click', () => {
+      userSubTab = 'signin';
+      updateView();
+    });
+
+    tabCreateAccount.addEventListener('click', () => {
+      userSubTab = 'create';
+      updateView();
+    });
+
+    // Password visibility toggles
+    togglePasswordBtn.addEventListener('click', () => {
+      const isPwd = passwordInput.getAttribute('type') === 'password';
+      passwordInput.setAttribute('type', isPwd ? 'text' : 'password');
+      togglePasswordIcon.classList.toggle('bi-eye', !isPwd);
+      togglePasswordIcon.classList.toggle('bi-eye-slash', isPwd);
+    });
+
+    toggleRegPasswordBtn.addEventListener('click', () => {
+      const isPwd = regPasswordInput.getAttribute('type') === 'password';
+      regPasswordInput.setAttribute('type', isPwd ? 'text' : 'password');
+      toggleRegPasswordIcon.classList.toggle('bi-eye', !isPwd);
+      toggleRegPasswordIcon.classList.toggle('bi-eye-slash', isPwd);
+    });
 
     function showAlert(message, type = 'danger') {
       alertContainer.innerHTML = `
@@ -120,7 +310,16 @@
       `;
     }
 
-    form.addEventListener('submit', async (e) => {
+    // Check URL parameters
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('error') === 'session_expired') {
+      showAlert('Your session has expired. Please log in again.', 'warning');
+    } else if (urlParams.get('error') === 'unauthorized') {
+      showAlert('You must log in to view that page.', 'info');
+    }
+
+    // Handle Login
+    loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       alertContainer.innerHTML = '';
 
@@ -132,13 +331,12 @@
         return;
       }
 
-      // UI Loading state
       submitBtn.disabled = true;
-      btnText.textContent = 'Authenticating...';
+      btnText.textContent = 'Verifying credentials...';
       btnSpinner.classList.remove('d-none');
 
       try {
-        const response = await api.login(email, password);
+        const response = await api.login(email, password, currentRole);
         if (response.success && response.data.token) {
           auth.setSession(response.data.token, response.data.user);
           window.location.href = 'dashboard.html';
@@ -149,10 +347,67 @@
         showAlert(err.message || 'Unable to connect to server. Please try again.');
       } finally {
         submitBtn.disabled = false;
-        btnText.textContent = 'Sign In';
+        btnText.textContent = currentRole === 'Admin' ? 'Sign In as Admin' : 'Sign In as Employee';
         btnSpinner.classList.add('d-none');
       }
     });
+
+    // Handle User Create Account
+    registerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      alertContainer.innerHTML = '';
+
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const phone = document.getElementById('regPhone').value.trim();
+      const department = document.getElementById('regDepartment').value;
+      const designation = document.getElementById('regDesignation').value.trim();
+      const password = document.getElementById('regPassword').value;
+
+      if (!name || !email || !password) {
+        showAlert('Please fill in Name, Email and Password.');
+        return;
+      }
+
+      if (password.length < 6) {
+        showAlert('Password must be at least 6 characters long.');
+        return;
+      }
+
+      regSubmitBtn.disabled = true;
+      regBtnText.textContent = 'Creating account...';
+      regBtnSpinner.classList.remove('d-none');
+
+      try {
+        const response = await api.register({
+          name,
+          email,
+          phone,
+          department,
+          designation,
+          password,
+        });
+
+        if (response.success && response.data.token) {
+          auth.setSession(response.data.token, response.data.user);
+          showAlert('Account created! Your profile is added to Admin records. Redirecting...', 'success');
+          setTimeout(() => {
+            window.location.href = 'dashboard.html';
+          }, 1000);
+        } else {
+          showAlert(response.message || 'Registration failed.');
+        }
+      } catch (err) {
+        showAlert(err.message || 'Failed to create account.');
+      } finally {
+        regSubmitBtn.disabled = false;
+        regBtnText.textContent = 'Create Employee Account';
+        regBtnSpinner.classList.add('d-none');
+      }
+    });
+
+    // Initialize View
+    updateView();
   </script>
 </body>
 </html>

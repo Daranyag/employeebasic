@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const Employee = require('../models/Employee');
 const {
   createEmployee,
   getAllEmployees,
@@ -43,6 +44,21 @@ router.get(
   queryValidationRules,
   getAllEmployees
 );
+
+// @route   GET /api/employees/me/profile
+// @desc    Get currently logged in user's linked employee profile
+// @access  Private (User & Admin)
+router.get('/me/profile', async (req, res, next) => {
+  try {
+    const employee = await Employee.findOne({ email: req.user.email });
+    return res.status(200).json({
+      success: true,
+      data: { employee },
+    });
+  } catch (err) {
+    next(err);
+  }
+});
 
 // @route   GET /api/employees/:id
 // @desc    Get employee by ObjectId or employeeId (e.g. EMP-2026-0001)

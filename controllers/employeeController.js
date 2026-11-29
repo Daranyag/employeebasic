@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const Employee = require('../models/Employee');
+const User = require('../models/User');
 const { successResponse, errorResponse } = require('../utils/apiResponse');
 
 /**
@@ -59,19 +60,38 @@ const createEmployee = async (req, res, next) => {
       joiningDate,
       address,
       status,
+      password, // Optional credentials provisioned by admin for user login
     } = req.body;
 
-    // Check unique email
-    const existingEmployee = await Employee.findOne({ email });
+    // Check unique email in Employee model
+    const existingEmployee = await Employee.findOne({ email: email.toLowerCase() });
     if (existingEmployee) {
       return errorResponse(res, 409, 'An employee with this email already exists', [
         { field: 'email', message: 'Employee email must be unique' },
       ]);
     }
 
+    // If admin provided a password, create or update a corresponding login user
+    let userRecord = null;
+    if (password && password.trim().length >= 6) {
+      userRecord = await User.findOne({ email: email.toLowerCase() });
+      if (userRecord) {
+        userRecord.password = password.trim();
+        userRecord.name = name;
+        await userRecord.save();
+      } else {
+        userRecord = await User.create({
+          name,
+          email: email.toLowerCase(),
+          password: password.trim(),
+          role: 'User',
+        });
+      }
+    }
+
     const employee = await Employee.create({
       name,
-      email,
+      email: email.toLowerCase(),
       phone,
       department,
       designation,
@@ -79,10 +99,12 @@ const createEmployee = async (req, res, next) => {
       joiningDate: joiningDate || Date.now(),
       address: address || {},
       status: status || 'Active',
+      userId: userRecord ? userRecord._id : null,
     });
 
     return successResponse(res, 201, 'Employee created successfully', {
       employee,
+      loginProvisioned: !!userRecord,
     });
   } catch (error) {
     next(error);
@@ -184,6 +206,26 @@ const updateEmployee = async (req, res, next) => {
     delete req.body._id;
     delete req.body.employeeId;
     delete req.body.createdAt;
+
+    // Check if admin is updating password for the user
+    if (req.body.password && req.body.password.trim().length >= 6) {
+      const targetEmail = (req.body.email || employee.email).toLowerCase();
+      let userRecord = await User.findOne({ email: targetEmail });
+      if (userRecord) {
+        userRecord.password = req.body.password.trim();
+        userRecord.name = req.body.name || employee.name;
+        await userRecord.save();
+      } else {
+        userRecord = await User.create({
+          name: req.body.name || employee.name,
+          email: targetEmail,
+          password: req.body.password.trim(),
+          role: 'User',
+        });
+      }
+      req.body.userId = userRecord._id;
+    }
+    delete req.body.password;
 
     const updatedEmployee = await Employee.findByIdAndUpdate(
       employee._id,
