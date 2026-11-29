@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employees Directory - Employee Management System</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Navigation bar container -->
+  <div id="navbar-container"></div>
+
+  <main class="main-content container-fluid px-4">
+    <!-- Header Row -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-3">
+      <div>
+        <h2 class="fw-bold mb-1">Employee Directory</h2>
+        <p class="text-muted mb-0">Search, filter, and manage staff records with real-time pagination</p>
+      </div>
+      <div class="d-flex gap-2 align-items-center">
+        <a href="dashboard.html" class="btn btn-outline-primary d-flex align-items-center gap-1">
+          <span>🏠</span>
+          <span>Dashboard</span>
+        </a>
+        <div id="adminActionContainer"></div>
+      </div>
+    </div>
+
+    <!-- Alert container -->
+    <div id="alertContainer"></div>
+
+    <!-- Filters & Search Toolbar -->
+    <div class="card mb-4 border-0 shadow-sm">
+      <div class="card-body p-3">
+        <form id="filterForm" class="row g-2 align-items-center">
+          <div class="col-12 col-md-4">
+            <div class="input-group">
+              <span class="input-group-text bg-light border-end-0">🔍</span>
+              <input 
+                type="text" 
+                class="form-control border-start-0" 
+                id="searchInput" 
+                placeholder="Search by name, email, department, ID..."
+              >
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <select class="form-select" id="departmentFilter">
+              <option value="">All Departments</option>
+              <option value="Engineering">Engineering</option>
+              <option value="Human Resources">Human Resources</option>
+              <option value="Finance">Finance</option>
+              <option value="Operations">Operations</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Sales">Sales</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-2">
+            <select class="form-select" id="statusFilter">
+              <option value="">All Statuses</option>
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-2">
+            <select class="form-select" id="sortFilter">
+              <option value="createdAt-desc">Newest First</option>
+              <option value="name-asc">Name (A-Z)</option>
+              <option value="name-desc">Name (Z-A)</option>
+              <option value="salary-desc">Highest Salary</option>
+              <option value="salary-asc">Lowest Salary</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-1 d-flex gap-1">
+            <button type="submit" class="btn btn-primary w-100">Filter</button>
+            <button type="button" class="btn btn-outline-secondary" id="resetBtn" title="Reset Filters">↺</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Employees Table Card -->
+    <div class="custom-table-card shadow-sm mb-4">
+      <div class="table-responsive">
+        <table class="table custom-table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Emp ID</th>
+              <th>Employee Name</th>
+              <th>Contact Details</th>
+              <th>Department</th>
+              <th>Designation</th>
+              <th>Salary</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="employeesTableBody">
+            <!-- Loading indicator initially -->
+            <tr>
+              <td colspan="8" class="text-center py-5">
+                <div class="spinner-border text-primary" role="status"></div>
+                <div class="text-muted small mt-2">Loading employee records...</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination Footer -->
+      <div class="p-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-3 bg-light">
+        <div class="text-muted small" id="paginationInfo">
+          Showing 0 records
+        </div>
+        <nav aria-label="Employees pagination">
+          <ul class="pagination pagination-sm mb-0" id="paginationControls">
+            <!-- Rendered dynamically -->
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </main>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold text-danger">Confirm Employee Deletion</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p>Are you sure you want to permanently delete this employee record?</p>
+          <div class="p-3 bg-light rounded small">
+            <div><strong>Name:</strong> <span id="deleteModalName">-</span></div>
+            <div><strong>ID:</strong> <span id="deleteModalId">-</span></div>
+          </div>
+          <p class="text-muted small mt-2 mb-0">This action cannot be undone.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete Record</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/employees.js"></script>
+</body>
+</html>

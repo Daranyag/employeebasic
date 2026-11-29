@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Employee Management System</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Navigation bar container rendered dynamically -->
+  <div id="navbar-container"></div>
+
+  <main class="main-content container-fluid px-4">
+    <!-- Welcome Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-3">
+      <div>
+        <h2 class="fw-bold mb-1" id="welcomeHeading">System Overview</h2>
+        <p class="text-muted mb-0">Live statistics and employee distribution from the database</p>
+      </div>
+      <div id="adminActionContainer">
+        <!-- Rendered if Admin -->
+      </div>
+    </div>
+
+    <!-- Alert container -->
+    <div id="alertContainer"></div>
+
+    <!-- Loading spinner -->
+    <div id="loadingSpinner" class="loading-spinner">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading metrics...</span>
+      </div>
+    </div>
+
+    <!-- Dashboard Content -->
+    <div id="dashboardContent" class="d-none">
+      <!-- Metric Cards Row -->
+      <div class="row g-4 mb-4">
+        <!-- Total Employees -->
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="stat-card p-4">
+            <div class="d-flex align-items-center justify-content-between">
+              <div>
+                <span class="text-muted fw-semibold small text-uppercase">Total Employees</span>
+                <h3 class="fw-bold my-2" id="statTotal">0</h3>
+                <span class="text-primary small fw-semibold">Registered staff</span>
+              </div>
+              <div class="stat-icon bg-primary-subtle text-primary">
+                👥
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Employees -->
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="stat-card p-4">
+            <div class="d-flex align-items-center justify-content-between">
+              <div>
+                <span class="text-muted fw-semibold small text-uppercase">Active Status</span>
+                <h3 class="fw-bold my-2 text-success" id="statActive">0</h3>
+                <span class="text-success small fw-semibold">Currently working</span>
+              </div>
+              <div class="stat-icon bg-success-subtle text-success">
+                🟢
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inactive Employees -->
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="stat-card p-4">
+            <div class="d-flex align-items-center justify-content-between">
+              <div>
+                <span class="text-muted fw-semibold small text-uppercase">Inactive Status</span>
+                <h3 class="fw-bold my-2 text-danger" id="statInactive">0</h3>
+                <span class="text-danger small fw-semibold">On leave or exited</span>
+              </div>
+              <div class="stat-icon bg-danger-subtle text-danger">
+                🔴
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Role Badge -->
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="stat-card p-4">
+            <div class="d-flex align-items-center justify-content-between">
+              <div>
+                <span class="text-muted fw-semibold small text-uppercase">Your Permission Role</span>
+                <h3 class="fw-bold my-2" id="statRole">-</h3>
+                <span class="text-muted small fw-semibold" id="statRoleDesc">Role-based access</span>
+              </div>
+              <div class="stat-icon bg-warning-subtle text-warning">
+                🛡️
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Department Distribution & Recent Actions Row -->
+      <div class="row g-4">
+        <!-- Department Table -->
+        <div class="col-12 col-lg-7">
+          <div class="custom-table-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="fw-bold mb-0">Department Summary</h5>
+              <a href="employees.html" class="btn btn-outline-primary btn-sm">View All in Directory</a>
+            </div>
+            <div class="table-responsive">
+              <table class="table align-middle table-hover mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Department</th>
+                    <th>Employee Count</th>
+                    <th class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="departmentTableBody">
+                  <!-- Rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Info & Instructions -->
+        <div class="col-12 col-lg-5">
+          <div class="stat-card p-4">
+            <h5 class="fw-bold mb-3">Quick Actions</h5>
+            <div class="list-group list-group-flush">
+              <a href="employees.html" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-3">
+                <div>
+                  <div class="fw-semibold">Browse Employee Directory</div>
+                  <small class="text-muted">Search, sort, filter by department & status</small>
+                </div>
+                <span>➡️</span>
+              </a>
+              <div id="adminQuickActions"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
