@@ -38,6 +38,44 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+// One-time Setup/Seed Admin endpoint (handy for serverless/free platforms without shell)
+app.get('/api/setup-admin', async (req, res) => {
+  try {
+    const User = require('./models/User');
+    const adminEmail = (process.env.ADMIN_EMAIL || 'admin@ems.com').toLowerCase();
+    const adminPassword = process.env.ADMIN_PASSWORD || 'Admin@12345';
+    const adminName = process.env.ADMIN_NAME || 'Super Admin';
+
+    let admin = await User.findOne({ email: adminEmail });
+    if (admin) {
+      return res.status(200).json({
+        success: true,
+        message: `Admin account (${adminEmail}) already exists. You can log in!`,
+        email: adminEmail,
+      });
+    }
+
+    admin = await User.create({
+      name: adminName,
+      email: adminEmail,
+      password: adminPassword,
+      role: 'Admin',
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: 'Admin account created successfully!',
+      email: admin.email,
+      role: admin.role,
+    });
+  } catch (err) {
+    return res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
+});
+
 // Mount API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/employees', employeeRoutes);
